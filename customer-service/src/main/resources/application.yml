@@ -21,6 +21,12 @@ spring:
       acks: all
       properties:
         enable.idempotence: true
+        # Fail fast when the broker is down instead of blocking the request for 60s
+        max.block.ms: 5000
+
+messaging:
+  topics:
+    customer-events: ${CUSTOMER_EVENTS_TOPIC:customer-events}
 
 management:
   endpoints:

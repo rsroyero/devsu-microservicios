@@ -1,9 +1,12 @@
 package com.devsu.customers.application;
 
 import com.devsu.customers.application.dto.CustomerCommand;
+import com.devsu.customers.application.port.CustomerEventPublisher;
 import com.devsu.customers.application.port.CustomerRepository;
 import com.devsu.customers.application.port.PasswordHasher;
 import com.devsu.customers.application.service.CustomerService;
+import com.devsu.customers.domain.event.CustomerEvent;
+import com.devsu.customers.domain.event.CustomerEventType;
 import com.devsu.customers.domain.exception.CustomerNotFoundException;
 import com.devsu.customers.domain.exception.DomainValidationException;
 import com.devsu.customers.domain.exception.DuplicateIdentificationException;
@@ -13,6 +16,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -26,6 +30,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -39,6 +44,9 @@ class CustomerServiceTest {
     @Mock
     private PasswordHasher passwordHasher;
 
+    @Mock
+    private CustomerEventPublisher eventPublisher;
+
     @InjectMocks
     private CustomerService customerService;
 
@@ -51,6 +59,12 @@ class CustomerServiceTest {
     private static Customer existingCustomer() {
         return Customer.restore(1L, CUSTOMER_ID, "Jose Lema", Gender.MALE, 35, "1234567890",
                 "Otavalo sn y principal", "098254785", "hashed:1234", true);
+    }
+
+    private CustomerEvent publishedEvent() {
+        ArgumentCaptor<CustomerEvent> captor = ArgumentCaptor.forClass(CustomerEvent.class);
+        verify(eventPublisher).publish(captor.capture());
+        return captor.getValue();
     }
 
     private static CustomerCommand fullCommand(String identification, String password, Boolean active) {
@@ -70,6 +84,18 @@ class CustomerServiceTest {
     }
 
     @Test
+    @DisplayName("create publishes a CUSTOMER_CREATED event with the saved customer")
+    void createPublishesCreatedEvent() {
+        Customer created = customerService.create(fullCommand("1234567890", "1234", null));
+
+        CustomerEvent event = publishedEvent();
+        assertThat(event.type()).isEqualTo(CustomerEventType.CUSTOMER_CREATED);
+        assertThat(event.customerId()).isEqualTo(created.getCustomerId());
+        assertThat(event.name()).isEqualTo("Jose Lema");
+        assertThat(event.active()).isTrue();
+    }
+
+    @Test
     @DisplayName("create rejects an identification that already exists")
     void createRejectsDuplicateIdentification() {
         when(customerRepository.existsByIdentification("1234567890")).thenReturn(true);
@@ -77,6 +103,7 @@ class CustomerServiceTest {
         assertThatThrownBy(() -> customerService.create(fullCommand("1234567890", "1234", true)))
                 .isInstanceOf(DuplicateIdentificationException.class);
         verify(customerRepository, never()).save(any());
+        verifyNoInteractions(eventPublisher);
     }
 
     @Test
@@ -112,6 +139,11 @@ class CustomerServiceTest {
         assertThat(updated.getPassword()).isEqualTo("hashed:1234");
         assertThat(updated.isActive()).isFalse();
         verify(customerRepository, never()).existsByIdentification(anyString());
+
+        CustomerEvent event = publishedEvent();
+        assertThat(event.type()).isEqualTo(CustomerEventType.CUSTOMER_UPDATED);
+        assertThat(event.name()).isEqualTo("Jose A. Lema");
+        assertThat(event.active()).isFalse();
     }
 
     @Test
@@ -139,6 +171,7 @@ class CustomerServiceTest {
         assertThat(patched.getName()).isEqualTo("Jose Lema");
         assertThat(patched.getAddress()).isEqualTo("Otavalo sn y principal");
         assertThat(patched.isActive()).isTrue();
+        assertThat(publishedEvent().type()).isEqualTo(CustomerEventType.CUSTOMER_UPDATED);
     }
 
     @Test
@@ -150,5 +183,9 @@ class CustomerServiceTest {
         customerService.delete(CUSTOMER_ID);
 
         verify(customerRepository).delete(customer);
+
+        CustomerEvent event = publishedEvent();
+        assertThat(event.type()).isEqualTo(CustomerEventType.CUSTOMER_DELETED);
+        assertThat(event.customerId()).isEqualTo(CUSTOMER_ID);
     }
 }
