@@ -20,13 +20,3 @@ spring:
     consumer:
       group-id: account-service
       auto-offset-reset: earliest
-
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,info
-  endpoint:
-    health:
-      probes:
-        enabled: true

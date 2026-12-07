@@ -16,7 +16,5 @@ public interface CustomerRepository {
 
     List<Customer> findAll();
 
-    boolean existsByIdentification(String identification);
-
     void delete(Customer customer);
 }

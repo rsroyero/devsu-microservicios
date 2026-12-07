@@ -34,11 +34,6 @@ public class CustomerRepositoryAdapter implements CustomerRepository {
     }
 
     @Override
-    public boolean existsByIdentification(String identification) {
-        return jpaRepository.existsByIdentification(identification);
-    }
-
-    @Override
     public void delete(Customer customer) {
         jpaRepository.deleteById(customer.getId());
     }

@@ -23,18 +23,6 @@ final class CustomerWebMapper {
                 request.active());
     }
 
-    static CustomerCommand toCommand(CustomerPatchRequest request) {
-        return new CustomerCommand(
-                request.name(),
-                request.gender(),
-                request.age(),
-                request.identification(),
-                request.address(),
-                request.phone(),
-                request.password(),
-                request.active());
-    }
-
     static CustomerResponse toResponse(Customer customer) {
         return new CustomerResponse(
                 customer.getCustomerId(),

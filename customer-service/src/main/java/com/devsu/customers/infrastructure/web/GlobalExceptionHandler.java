@@ -1,11 +1,8 @@
 package com.devsu.customers.infrastructure.web;
 
 import com.devsu.customers.domain.exception.CustomerNotFoundException;
-import com.devsu.customers.domain.exception.DomainException;
 import com.devsu.customers.domain.exception.DomainValidationException;
-import com.devsu.customers.domain.exception.DuplicateIdentificationException;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -35,29 +32,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem(HttpStatus.NOT_FOUND, "Customer not found", ex.getMessage());
     }
 
-    @ExceptionHandler(DuplicateIdentificationException.class)
-    public ProblemDetail handleDuplicateIdentification(DuplicateIdentificationException ex) {
-        return problem(HttpStatus.CONFLICT, "Duplicate identification", ex.getMessage());
-    }
-
     @ExceptionHandler(DomainValidationException.class)
     public ProblemDetail handleDomainValidation(DomainValidationException ex) {
         return problem(HttpStatus.BAD_REQUEST, "Invalid request", ex.getMessage());
-    }
-
-    @ExceptionHandler(DomainException.class)
-    public ProblemDetail handleDomain(DomainException ex) {
-        return problem(HttpStatus.UNPROCESSABLE_CONTENT, "Business rule violated", ex.getMessage());
-    }
-
-    /**
-     * Last line of defence for concurrent requests that slip past the use case checks
-     * (e.g. two customers created at once with the same identification).
-     */
-    @ExceptionHandler(DataIntegrityViolationException.class)
-    public ProblemDetail handleDataIntegrityViolation(DataIntegrityViolationException ex) {
-        log.warn("Data integrity violation: {}", ex.getMostSpecificCause().getMessage());
-        return problem(HttpStatus.CONFLICT, "Data conflict", "The request conflicts with existing data");
     }
 
     @ExceptionHandler(Exception.class)

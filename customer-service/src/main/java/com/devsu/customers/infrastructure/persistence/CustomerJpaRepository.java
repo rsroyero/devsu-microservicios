@@ -7,6 +7,4 @@ import java.util.Optional;
 public interface CustomerJpaRepository extends JpaRepository<CustomerEntity, Long> {
 
     Optional<CustomerEntity> findByCustomerId(String customerId);
-
-    boolean existsByIdentification(String identification);
 }

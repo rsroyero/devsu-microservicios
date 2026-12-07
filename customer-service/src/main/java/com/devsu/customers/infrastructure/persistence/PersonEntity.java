@@ -40,7 +40,7 @@ public abstract class PersonEntity {
 
     private Integer age;
 
-    @Column(nullable = false, unique = true, length = 20)
+    @Column(nullable = false, length = 20)
     private String identification;
 
     @Column(length = 150)
