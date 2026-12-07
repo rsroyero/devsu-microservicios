@@ -103,6 +103,8 @@ class PersistenceAdaptersTest {
         assertThat(first.getAmount()).isEqualByComparingTo("-500");
         assertThat(first.getBalance()).isEqualByComparingTo("0");
         assertThat(transactionRepository.findById(savedDeposit.getId())).isPresent();
+        assertThat(transactionRepository.findLatestByAccountNumber("IT-496825"))
+                .get().extracting(Transaction::getId).isEqualTo(savedWithdrawal.getId());
     }
 
     @Test

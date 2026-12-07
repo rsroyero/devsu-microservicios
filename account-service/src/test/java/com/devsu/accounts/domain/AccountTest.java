@@ -110,6 +110,34 @@ class AccountTest {
     }
 
     @Test
+    @DisplayName("amend reverts the latest amount and applies the new one, keeping id and date")
+    void amendReplacesLatestAmount() {
+        Account account = openAccount("2000");
+        Transaction latest = account.register(new BigDecimal("100"), NOW);
+
+        Transaction amended = account.amend(latest, new BigDecimal("-200"));
+
+        assertThat(account.getBalance()).isEqualByComparingTo("1800");
+        assertThat(amended.getId()).isEqualTo(latest.getId());
+        assertThat(amended.getDate()).isEqualTo(NOW);
+        assertThat(amended.getType()).isEqualTo(TransactionType.WITHDRAWAL);
+        assertThat(amended.getAmount()).isEqualByComparingTo("-200");
+        assertThat(amended.getBalance()).isEqualByComparingTo("1800");
+    }
+
+    @Test
+    @DisplayName("amend fails with 'Saldo no disponible' if the new amount leaves a negative balance")
+    void amendWithoutBalanceFails() {
+        Account account = openAccount("100");
+        Transaction latest = account.register(new BigDecimal("-50"), NOW);
+
+        assertThatThrownBy(() -> account.amend(latest, new BigDecimal("-101")))
+                .isInstanceOf(InsufficientBalanceException.class)
+                .hasMessage("Saldo no disponible");
+        assertThat(account.getBalance()).isEqualByComparingTo("50");
+    }
+
+    @Test
     @DisplayName("restore keeps the stored balance and version")
     void restoreKeepsStoredState() {
         Account account = Account.restore(7L, "225487", AccountType.CHECKING, new BigDecimal("100"),

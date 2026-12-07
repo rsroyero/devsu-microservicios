@@ -39,6 +39,11 @@ public class TransactionRepositoryAdapter implements TransactionRepository {
     }
 
     @Override
+    public Optional<Transaction> findLatestByAccountNumber(String accountNumber) {
+        return jpaRepository.findFirstByAccountAccountNumberOrderByIdDesc(accountNumber).map(PersistenceMapper::toDomain);
+    }
+
+    @Override
     public List<Transaction> findByCustomerIdAndDateBetween(String customerId, LocalDateTime from, LocalDateTime to) {
         return jpaRepository.findByAccountCustomerIdAndDateBetweenOrderByDateAsc(customerId, from, to).stream()
                 .map(PersistenceMapper::toDomain)

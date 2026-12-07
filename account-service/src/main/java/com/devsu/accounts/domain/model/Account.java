@@ -65,18 +65,36 @@ public class Account {
      * @throws InsufficientBalanceException if the balance would become negative ("Saldo no disponible", F3)
      */
     public Transaction register(BigDecimal amount, LocalDateTime date) {
+        BigDecimal newBalance = applyToBalance(balance, amount);
+        return Transaction.create(accountNumber, date, amount, newBalance);
+    }
+
+    /**
+     * Replaces the amount of this account's latest transaction (F1 update): the old amount is
+     * reverted and the new one applied. Only the latest one can be changed, because every
+     * transaction stores the balance left after it.
+     *
+     * @param latest the latest transaction of this account
+     * @throws InsufficientBalanceException if the balance would become negative ("Saldo no disponible", F3)
+     */
+    public Transaction amend(Transaction latest, BigDecimal newAmount) {
+        BigDecimal newBalance = applyToBalance(balance.subtract(latest.getAmount()), newAmount);
+        return Transaction.restore(latest.getId(), accountNumber, latest.getDate(), newAmount, newBalance);
+    }
+
+    private BigDecimal applyToBalance(BigDecimal startingBalance, BigDecimal amount) {
         requireNonNull(amount, "amount");
         if (amount.signum() == 0) {
             throw new DomainValidationException("amount must not be zero");
         }
 
-        BigDecimal newBalance = balance.add(amount);
+        BigDecimal newBalance = startingBalance.add(amount);
         if (newBalance.signum() < 0) {
             throw new InsufficientBalanceException();
         }
 
         balance = newBalance;
-        return Transaction.create(accountNumber, date, amount, newBalance);
+        return newBalance;
     }
 
     public void changeType(AccountType type) {

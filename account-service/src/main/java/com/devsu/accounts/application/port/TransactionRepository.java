@@ -18,6 +18,11 @@ public interface TransactionRepository {
     List<Transaction> findAll();
 
     /**
+     * The most recently registered transaction of the account, if it has any.
+     */
+    Optional<Transaction> findLatestByAccountNumber(String accountNumber);
+
+    /**
      * Transactions of every account of the customer between both dates (inclusive),
      * oldest first. Used by the account statement.
      */
