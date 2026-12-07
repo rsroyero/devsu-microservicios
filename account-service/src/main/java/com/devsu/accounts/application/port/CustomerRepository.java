@@ -15,4 +15,6 @@ public interface CustomerRepository {
     Customer save(Customer customer);
 
     Optional<Customer> findByCustomerId(String customerId);
+
+    void deleteByCustomerId(String customerId);
 }

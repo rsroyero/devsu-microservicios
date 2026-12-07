@@ -29,4 +29,9 @@ public class CustomerRepositoryAdapter implements CustomerRepository {
     public Optional<Customer> findByCustomerId(String customerId) {
         return jpaRepository.findById(customerId).map(PersistenceMapper::toDomain);
     }
+
+    @Override
+    public void deleteByCustomerId(String customerId) {
+        jpaRepository.deleteById(customerId);
+    }
 }

@@ -20,3 +20,7 @@ spring:
     consumer:
       group-id: account-service
       auto-offset-reset: earliest
+
+messaging:
+  topics:
+    customer-events: ${CUSTOMER_EVENTS_TOPIC:customer-events}
