@@ -11,12 +11,6 @@ import com.devsu.customers.domain.model.Customer;
 
 import java.util.List;
 
-/**
- * Customer use cases. Framework-free: it only depends on the domain and on its ports,
- * and is registered as a bean by the infrastructure layer.
- *
- * <p>Every change is saved first and then published as an event for account-service.</p>
- */
 public class CustomerService {
 
     private final CustomerRepository customerRepository;
@@ -50,9 +44,6 @@ public class CustomerService {
         return customerRepository.findAll();
     }
 
-    /**
-     * Full update: personal data is replaced. The password and status are only changed when provided.
-     */
     public Customer update(String customerId, CustomerCommand command) {
         Customer customer = findExisting(customerId);
         applyChanges(customer, command);
@@ -85,16 +76,12 @@ public class CustomerService {
             customer.changePassword(hashPassword(command.password()));
         }
 
-        if (Boolean.TRUE.equals(command.active())) {
-            customer.activate();
-        } else if (Boolean.FALSE.equals(command.active())) {
-            customer.deactivate();
+        if (command.active() != null) {
+            customer.setActive(command.active());
         }
     }
 
-    /**
-     * The raw password is validated here because, once hashed, a blank value would look valid.
-     */
+    // Validated before hashing: the hash of a blank password would not be blank.
     private String hashPassword(String rawPassword) {
         if (rawPassword == null || rawPassword.isBlank()) {
             throw new DomainValidationException("password is required");

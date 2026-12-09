@@ -13,10 +13,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 
-/**
- * Account statement (F4): {@code GET /api/reportes?fecha=2022-02-01,2022-02-10&cliente={customerId}}.
- * {@code fecha} is the date range, both days included, as two ISO dates separated by a comma.
- */
+// GET /api/reportes?fecha=2022-02-01,2022-02-10&cliente={customerId} (both days included)
 @RestController
 @RequestMapping("/api/reportes")
 @RequiredArgsConstructor

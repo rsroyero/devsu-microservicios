@@ -13,13 +13,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * Transaction use cases (F1: create, read, update; F2; F3).
- *
- * <p>Each change updates the account balance and stores the transaction: both writes run in
- * one transaction, so the balance and the transaction history never disagree.
- * {@link Transactional} is the Jakarta standard annotation, not a Spring one.</p>
- */
+// Balance and transaction are saved together. Jakarta's annotation keeps this layer free of Spring.
 @Transactional
 public class TransactionService {
 
@@ -31,9 +25,6 @@ public class TransactionService {
         this.transactionRepository = transactionRepository;
     }
 
-    /**
-     * Registers a signed amount on the account (positive deposit, negative withdrawal).
-     */
     public Transaction create(String accountNumber, BigDecimal amount) {
         Account account = findAccount(accountNumber);
         Transaction transaction = account.register(amount, LocalDateTime.now());
@@ -45,18 +36,12 @@ public class TransactionService {
         return transactionRepository.findAll();
     }
 
-    /**
-     * Changes the amount of a transaction. Only the latest transaction of its account can be
-     * changed, because every transaction stores the balance left after it.
-     */
     public Transaction update(Long id, BigDecimal amount) {
         Transaction transaction = transactionRepository.findById(id)
                 .orElseThrow(() -> new TransactionNotFoundException(id));
-        Transaction latest = transactionRepository.findLatestByAccountNumber(transaction.getAccountNumber())
-                .orElseThrow(() -> new TransactionNotFoundException(id));
-        if (!latest.getId().equals(id)) {
-            throw new NotLatestTransactionException(id);
-        }
+        transactionRepository.findLatestByAccountNumber(transaction.getAccountNumber())
+                .filter(latest -> latest.getId().equals(id))
+                .orElseThrow(() -> new NotLatestTransactionException(id));
 
         Account account = findAccount(transaction.getAccountNumber());
         Transaction amended = account.amend(transaction, amount);

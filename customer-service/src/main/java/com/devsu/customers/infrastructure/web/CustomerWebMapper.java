@@ -3,9 +3,6 @@ package com.devsu.customers.infrastructure.web;
 import com.devsu.customers.application.dto.CustomerCommand;
 import com.devsu.customers.domain.model.Customer;
 
-/**
- * Translates between the API contract and the application layer.
- */
 final class CustomerWebMapper {
 
     private CustomerWebMapper() {

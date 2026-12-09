@@ -2,9 +2,6 @@ package com.devsu.customers.infrastructure.persistence;
 
 import com.devsu.customers.domain.model.Customer;
 
-/**
- * Translates between the domain model and its JPA representation.
- */
 final class CustomerEntityMapper {
 
     private CustomerEntityMapper() {

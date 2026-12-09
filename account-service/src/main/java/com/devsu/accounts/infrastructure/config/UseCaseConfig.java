@@ -10,10 +10,6 @@ import com.devsu.accounts.application.service.TransactionService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/**
- * Registers the application use cases as Spring beans, so the application layer
- * stays free of framework annotations.
- */
 @Configuration
 public class UseCaseConfig {
 

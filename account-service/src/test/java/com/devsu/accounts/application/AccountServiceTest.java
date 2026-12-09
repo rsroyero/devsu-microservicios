@@ -79,7 +79,8 @@ class AccountServiceTest {
     @DisplayName("create rejects an account number that already exists")
     void createRejectsDuplicateAccountNumber() {
         when(customerRepository.findByCustomerId(CUSTOMER_ID)).thenReturn(Optional.of(new Customer(CUSTOMER_ID, "Jose Lema")));
-        when(accountRepository.existsByAccountNumber("478758")).thenReturn(true);
+        when(accountRepository.findByAccountNumber("478758")).thenReturn(Optional.of(
+                Account.open("478758", AccountType.SAVINGS, new BigDecimal("100"), true, CUSTOMER_ID)));
 
         assertThatThrownBy(() -> accountService.create(command(true)))
                 .isInstanceOf(DuplicateAccountNumberException.class);
@@ -92,10 +93,7 @@ class AccountServiceTest {
         Account existing = Account.restore(1L, "478758", AccountType.SAVINGS, new BigDecimal("2000"),
                 new BigDecimal("1425"), true, CUSTOMER_ID, 2L);
         when(accountRepository.findByAccountNumber("478758")).thenReturn(Optional.of(existing));
-        AccountCommand command = new AccountCommand("999999", AccountType.CHECKING, new BigDecimal("1"),
-                false, "other-customer");
-
-        Account updated = accountService.update("478758", command);
+        Account updated = accountService.update("478758", AccountType.CHECKING, false);
 
         assertThat(updated.getType()).isEqualTo(AccountType.CHECKING);
         assertThat(updated.isActive()).isFalse();
@@ -110,7 +108,7 @@ class AccountServiceTest {
     void updateFailsWhenMissing() {
         when(accountRepository.findByAccountNumber("478758")).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> accountService.update("478758", command(true)))
+        assertThatThrownBy(() -> accountService.update("478758", AccountType.SAVINGS, true))
                 .isInstanceOf(AccountNotFoundException.class);
     }
 }

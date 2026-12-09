@@ -16,10 +16,6 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 
-/**
- * {@code customer_id} has no foreign key: the customer table is a copy fed by events from
- * another service, so this table does not depend on that copy's lifecycle.
- */
 @Entity
 @Table(name = "account")
 @Getter
@@ -50,7 +46,6 @@ public class AccountEntity {
     @Column(name = "customer_id", nullable = false, updatable = false, length = 36)
     private String customerId;
 
-    /** Optimistic locking: every update checks and increments it. */
     @Version
     private Long version;
 }

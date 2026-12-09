@@ -7,13 +7,10 @@ import com.devsu.accounts.domain.exception.AccountNotFoundException;
 import com.devsu.accounts.domain.exception.CustomerNotFoundException;
 import com.devsu.accounts.domain.exception.DuplicateAccountNumberException;
 import com.devsu.accounts.domain.model.Account;
+import com.devsu.accounts.domain.model.AccountType;
 
 import java.util.List;
 
-/**
- * Account use cases (F1: create, read, update). Framework-free: it only depends on the domain
- * and on its ports, and is registered as a bean by the infrastructure layer.
- */
 public class AccountService {
 
     private final AccountRepository accountRepository;
@@ -24,15 +21,11 @@ public class AccountService {
         this.customerRepository = customerRepository;
     }
 
-    /**
-     * Opens an account for a customer known through customer-service's events.
-     * It is active unless {@code active} is {@code false}.
-     */
     public Account create(AccountCommand command) {
         if (customerRepository.findByCustomerId(command.customerId()).isEmpty()) {
             throw new CustomerNotFoundException(command.customerId());
         }
-        if (accountRepository.existsByAccountNumber(command.accountNumber())) {
+        if (accountRepository.findByAccountNumber(command.accountNumber()).isPresent()) {
             throw new DuplicateAccountNumberException(command.accountNumber());
         }
 
@@ -49,18 +42,13 @@ public class AccountService {
         return accountRepository.findAll();
     }
 
-    /**
-     * Changes the type and, when given, the status of the account.
-     */
-    public Account update(String accountNumber, AccountCommand command) {
+    public Account update(String accountNumber, AccountType type, Boolean active) {
         Account account = accountRepository.findByAccountNumber(accountNumber)
                 .orElseThrow(() -> new AccountNotFoundException(accountNumber));
 
-        account.changeType(command.type());
-        if (Boolean.TRUE.equals(command.active())) {
-            account.activate();
-        } else if (Boolean.FALSE.equals(command.active())) {
-            account.deactivate();
+        account.changeType(type);
+        if (active != null) {
+            account.setActive(active);
         }
         return accountRepository.save(account);
     }

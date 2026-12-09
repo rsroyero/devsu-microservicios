@@ -9,9 +9,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * JPA implementation of the {@link TransactionRepository} port.
- */
 @Repository
 @RequiredArgsConstructor
 public class TransactionRepositoryAdapter implements TransactionRepository {

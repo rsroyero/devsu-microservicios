@@ -18,12 +18,8 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * The table is named {@code account_transaction} because {@code transaction} is a reserved
- * word in several databases.
- */
 @Entity
-@Table(name = "account_transaction")
+@Table(name = "account_transaction") // "transaction" is a reserved word
 @Getter
 @Setter
 @NoArgsConstructor

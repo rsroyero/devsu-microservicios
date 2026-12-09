@@ -24,10 +24,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
-/**
- * Translates exceptions into RFC 9457 "problem details" responses.
- * Spring MVC exceptions (malformed JSON, missing parameter, ...) are handled by the parent class.
- */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
@@ -48,17 +44,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem(HttpStatus.BAD_REQUEST, "Invalid request", ex.getMessage());
     }
 
-    /**
-     * Business rules: "Saldo no disponible" (F3) and updating a transaction that is not the latest.
-     */
     @ExceptionHandler(DomainException.class)
     public ProblemDetail handleDomain(DomainException ex) {
         return problem(HttpStatus.UNPROCESSABLE_CONTENT, "Business rule violated", ex.getMessage());
     }
 
-    /**
-     * Another request changed the same account at the same time (optimistic locking).
-     */
     @ExceptionHandler(OptimisticLockingFailureException.class)
     public ProblemDetail handleOptimisticLocking(OptimisticLockingFailureException ex) {
         return problem(HttpStatus.CONFLICT, "Concurrent update",

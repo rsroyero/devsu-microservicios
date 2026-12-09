@@ -17,10 +17,6 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/**
- * Account statement ("estado de cuenta", F4): the customer's transactions in a date range,
- * one line each, with their account data and the balance left after each one.
- */
 public class ReportService {
 
     private final CustomerRepository customerRepository;
@@ -34,10 +30,6 @@ public class ReportService {
         this.transactionRepository = transactionRepository;
     }
 
-    /**
-     * @param from first day of the range (inclusive)
-     * @param to   last day of the range (inclusive)
-     */
     public List<StatementLine> accountStatement(String customerId, LocalDate from, LocalDate to) {
         if (from == null || to == null || from.isAfter(to)) {
             throw new DomainValidationException("the date range must have a start that is not after its end");

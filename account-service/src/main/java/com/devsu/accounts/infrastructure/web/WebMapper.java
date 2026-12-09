@@ -8,12 +8,8 @@ import com.devsu.accounts.domain.model.Transaction;
 
 import java.time.format.DateTimeFormatter;
 
-/**
- * Translates between the API contract and the application layer.
- */
 final class WebMapper {
 
-    /** Date format of the statement example: "10/2/2022". */
     private static final DateTimeFormatter STATEMENT_DATE = DateTimeFormatter.ofPattern("d/M/yyyy");
 
     private WebMapper() {
@@ -26,10 +22,6 @@ final class WebMapper {
                 request.initialBalance(),
                 request.active(),
                 request.customerId());
-    }
-
-    static AccountCommand toCommand(AccountUpdateRequest request) {
-        return new AccountCommand(null, request.type(), null, request.active(), null);
     }
 
     static AccountResponse toResponse(Account account) {

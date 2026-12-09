@@ -19,10 +19,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
-/**
- * Translates exceptions into RFC 9457 "problem details" responses.
- * Spring MVC exceptions (malformed JSON, unsupported method, ...) are handled by the parent class.
- */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {

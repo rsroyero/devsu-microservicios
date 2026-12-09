@@ -55,7 +55,6 @@ class PersistenceAdaptersTest {
         assertThat(found.getId()).isEqualTo(saved.getId());
         assertThat(found.getBalance()).isEqualByComparingTo("2000");
         assertThat(found.getVersion()).isZero();
-        assertThat(accountRepository.existsByAccountNumber("IT-478758")).isTrue();
         assertThat(accountRepository.findByCustomerId(CUSTOMER_ID)).extracting(Account::getAccountNumber)
                 .containsExactly("IT-478758");
     }

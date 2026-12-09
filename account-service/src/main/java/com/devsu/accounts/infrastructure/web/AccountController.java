@@ -36,6 +36,6 @@ public class AccountController {
     @PutMapping("/{accountNumber}")
     public AccountResponse update(@PathVariable String accountNumber,
                                   @Valid @RequestBody AccountUpdateRequest request) {
-        return WebMapper.toResponse(accountService.update(accountNumber, WebMapper.toCommand(request)));
+        return WebMapper.toResponse(accountService.update(accountNumber, request.type(), request.active()));
     }
 }

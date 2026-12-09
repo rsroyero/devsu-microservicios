@@ -5,9 +5,6 @@ import com.devsu.accounts.domain.model.TransactionType;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * @param balance the available balance right after the transaction
- */
 public record TransactionResponse(
         Long id,
         String accountNumber,

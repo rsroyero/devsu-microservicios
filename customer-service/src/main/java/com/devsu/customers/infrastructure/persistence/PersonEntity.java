@@ -15,10 +15,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/**
- * JOINED inheritance: {@code person} and {@code customer} are separate tables,
- * each with its own primary key ({@code customer.person_id} references {@code person.id}).
- */
 @Entity
 @Table(name = "person")
 @Inheritance(strategy = InheritanceType.JOINED)

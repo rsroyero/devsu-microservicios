@@ -61,14 +61,14 @@ class CustomerTest {
     }
 
     @Test
-    @DisplayName("deactivate and activate toggle the customer status")
-    void deactivateAndActivateToggleStatus() {
+    @DisplayName("setActive changes the customer status")
+    void setActiveChangesStatus() {
         Customer customer = newCustomer();
 
-        customer.deactivate();
+        customer.setActive(false);
         assertThat(customer.isActive()).isFalse();
 
-        customer.activate();
+        customer.setActive(true);
         assertThat(customer.isActive()).isTrue();
     }
 

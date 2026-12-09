@@ -6,11 +6,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
-/**
- * Body for POST (create) and PUT (full update).
- * {@code password} is required on create and optional on update (validated by the use case);
- * {@code active} defaults to {@code true} on create.
- */
 public record CustomerRequest(
         @NotBlank @Size(max = 100) String name,
         Gender gender,

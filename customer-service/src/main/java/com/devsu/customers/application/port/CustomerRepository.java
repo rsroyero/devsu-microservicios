@@ -5,9 +5,6 @@ import com.devsu.customers.domain.model.Customer;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Persistence port for customers. Implemented by the infrastructure layer.
- */
 public interface CustomerRepository {
 
     Customer save(Customer customer);

@@ -7,9 +7,6 @@ import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 
-/**
- * Body for POST /api/cuentas. {@code active} defaults to {@code true}.
- */
 public record AccountRequest(
         @NotBlank @Size(max = 20) String accountNumber,
         @NotNull AccountType type,

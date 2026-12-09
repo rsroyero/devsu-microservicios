@@ -4,9 +4,6 @@ import com.devsu.accounts.domain.model.Account;
 import com.devsu.accounts.domain.model.Customer;
 import com.devsu.accounts.domain.model.Transaction;
 
-/**
- * Translates between the domain model and its JPA representation.
- */
 final class PersistenceMapper {
 
     private PersistenceMapper() {
@@ -37,9 +34,6 @@ final class PersistenceMapper {
                 entity.getVersion());
     }
 
-    /**
-     * @param account the managed entity of the account the transaction belongs to
-     */
     static TransactionEntity toEntity(Transaction transaction, AccountEntity account) {
         TransactionEntity entity = new TransactionEntity();
         entity.setId(transaction.getId());

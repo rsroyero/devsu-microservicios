@@ -8,13 +8,8 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
-/**
- * Sends customer events to Kafka as JSON, keyed by {@code customerId} so the events of
- * a customer keep their order.
- *
- * <p>It is called after the change is saved. If Kafka fails, the change stays saved:
- * the error is logged and the event is lost.</p>
- */
+// Key = customerId keeps each customer's events in order. If Kafka fails the change stays saved
+// and the event is only logged as lost.
 @Slf4j
 @Component
 public class KafkaCustomerEventPublisher implements CustomerEventPublisher {

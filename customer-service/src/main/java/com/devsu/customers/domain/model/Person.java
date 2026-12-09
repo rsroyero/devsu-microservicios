@@ -2,10 +2,6 @@ package com.devsu.customers.domain.model;
 
 import com.devsu.customers.domain.exception.DomainValidationException;
 
-/**
- * A natural person. Holds the personal data shared by every role a person
- * can have in the bank (currently only {@link Customer}).
- */
 public abstract class Person {
 
     private final Long id;
@@ -19,11 +15,11 @@ public abstract class Person {
     protected Person(Long id, String name, Gender gender, Integer age,
                      String identification, String address, String phone) {
         this.id = id;
-        updatePersonalData(name, gender, age, identification, address, phone);
+        updateDetails(name, gender, age, identification, address, phone);
     }
 
-    protected final void updatePersonalData(String name, Gender gender, Integer age,
-                                            String identification, String address, String phone) {
+    public final void updateDetails(String name, Gender gender, Integer age,
+                                    String identification, String address, String phone) {
         this.name = requireText(name, "name");
         this.identification = requireText(identification, "identification");
         this.age = requireValidAge(age);
