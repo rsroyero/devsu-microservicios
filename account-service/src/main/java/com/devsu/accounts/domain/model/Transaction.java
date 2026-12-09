@@ -1,8 +1,11 @@
 package com.devsu.accounts.domain.model;
 
+import lombok.Getter;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+@Getter
 public class Transaction {
 
     private final Long id;
@@ -30,27 +33,4 @@ public class Transaction {
         return new Transaction(id, accountNumber, date, amount, balance);
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public String getAccountNumber() {
-        return accountNumber;
-    }
-
-    public LocalDateTime getDate() {
-        return date;
-    }
-
-    public TransactionType getType() {
-        return type;
-    }
-
-    public BigDecimal getAmount() {
-        return amount;
-    }
-
-    public BigDecimal getBalance() {
-        return balance;
-    }
 }

@@ -2,10 +2,12 @@ package com.devsu.accounts.domain.model;
 
 import com.devsu.accounts.domain.exception.DomainValidationException;
 import com.devsu.accounts.domain.exception.InsufficientBalanceException;
+import lombok.Getter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+@Getter
 public class Account {
 
     private final Long id;
@@ -86,37 +88,5 @@ public class Account {
             throw new DomainValidationException(field + " is required");
         }
         return value;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getAccountNumber() {
-        return accountNumber;
-    }
-
-    public AccountType getType() {
-        return type;
-    }
-
-    public BigDecimal getInitialBalance() {
-        return initialBalance;
-    }
-
-    public BigDecimal getBalance() {
-        return balance;
-    }
-
-    public boolean isActive() {
-        return active;
-    }
-
-    public String getCustomerId() {
-        return customerId;
-    }
-
-    public Long getVersion() {
-        return version;
     }
 }

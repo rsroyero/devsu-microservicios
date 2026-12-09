@@ -13,7 +13,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
-// Balance and transaction are saved together. Jakarta's annotation keeps this layer free of Spring.
 @Transactional
 public class TransactionService {
 

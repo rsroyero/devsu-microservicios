@@ -1,7 +1,10 @@
 package com.devsu.customers.domain.model;
 
+import lombok.Getter;
+
 import java.util.UUID;
 
+@Getter
 public class Customer extends Person {
 
     private final String customerId;
@@ -36,17 +39,5 @@ public class Customer extends Person {
 
     public void setActive(boolean active) {
         this.active = active;
-    }
-
-    public String getCustomerId() {
-        return customerId;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public boolean isActive() {
-        return active;
     }
 }

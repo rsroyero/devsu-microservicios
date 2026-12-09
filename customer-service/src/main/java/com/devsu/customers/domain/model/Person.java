@@ -1,7 +1,9 @@
 package com.devsu.customers.domain.model;
 
 import com.devsu.customers.domain.exception.DomainValidationException;
+import lombok.Getter;
 
+@Getter
 public abstract class Person {
 
     private final Long id;
@@ -40,33 +42,5 @@ public abstract class Person {
             throw new DomainValidationException("age must not be negative");
         }
         return age;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public Gender getGender() {
-        return gender;
-    }
-
-    public Integer getAge() {
-        return age;
-    }
-
-    public String getIdentification() {
-        return identification;
-    }
-
-    public String getAddress() {
-        return address;
-    }
-
-    public String getPhone() {
-        return phone;
     }
 }

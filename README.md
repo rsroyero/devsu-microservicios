@@ -87,6 +87,30 @@ Los valores por defecto funcionan sin cambios. Variables disponibles en ambos se
 Los servicios corren con `TZ=America/Guayaquil`, así las fechas de los movimientos coinciden con las fechas locales
 del reporte.
 
+## Ejecución local (sin Docker)
+
+Requisito: Java 21. No hace falta instalar Maven: cada servicio incluye Maven Wrapper (`mvnw`).
+
+Los servicios necesitan Postgres y Kafka. Lo más simple es levantar solo esos dos contenedores, que ya exponen los
+puertos que usan los valores por defecto (`localhost:5432` y `localhost:29092`):
+
+```bash
+docker compose up -d postgres kafka
+```
+
+Con un Postgres y un Kafka propios: crear las bases con `psql -U devsu -d postgres -f BaseDatos.sql` y ajustar las
+variables de [Configuración](#configuración) (`DB_*`, `KAFKA_BOOTSTRAP_SERVERS`).
+
+Luego, cada servicio en su propia terminal:
+
+```bash
+cd customer-service && ./mvnw spring-boot:run
+cd account-service && ./mvnw spring-boot:run
+```
+
+En Windows: `mvnw.cmd spring-boot:run`. Los puertos 8081 y 8082 deben estar libres: si los contenedores de los
+servicios están corriendo, detenerlos antes con `docker compose stop customer-service account-service`.
+
 ## Endpoints
 
 Base: `http://{servidor}:{puerto}/api/...`
@@ -113,8 +137,24 @@ Base: `http://{servidor}:{puerto}/api/...`
 }
 ```
 
-`customerId` es un UUID que genera el servicio; es el identificador del cliente en la API y en los eventos. La
-contraseña se guarda cifrada con BCrypt y nunca se devuelve.
+Respuesta:
+
+```json
+{
+  "customerId": "3f2a6c1e-8d4b-4c1a-9a57-2b8e0f6d9c41",
+  "name": "Jose Lema",
+  "gender": "MALE",
+  "age": 30,
+  "identification": "1000000001",
+  "address": "Otavalo sn y principal",
+  "phone": "098254785",
+  "active": true
+}
+```
+
+`customerId` es un UUID que genera el servicio; es el identificador del cliente en la API y en los eventos, y el
+valor que se usa para crear sus cuentas y pedir su reporte. La contraseña se guarda cifrada con BCrypt y nunca se
+devuelve.
 
 ### account-service (8082)
 
@@ -138,10 +178,43 @@ contraseña se guarda cifrada con BCrypt y nunca se devuelve.
 
 - `type` de la cuenta: `SAVINGS` (Ahorros) o `CHECKING` (Corriente).
 - `amount` positivo es un depósito y negativo un retiro; el tipo de movimiento se deduce del signo y 0 se rechaza.
-- Fechas del reporte en formato `yyyy-MM-dd`, ambos días incluidos. Ejemplo:
-  `/api/reportes?fecha=2022-02-01,2022-02-10&cliente=<uuid>`. La respuesta es una fila por movimiento con los campos
-  del enunciado (`Fecha`, `Cliente`, `Numero Cuenta`, `Tipo`, `Saldo Inicial`, `Estado`, `Movimiento`,
-  `Saldo Disponible`).
+#### Reporte "Estado de cuenta" (F4)
+
+```
+GET /api/reportes?fecha=2022-02-01,2022-02-10&cliente=<uuid>
+```
+
+Fechas en formato `yyyy-MM-dd`, ambos días incluidos. Respuesta:
+
+```json
+[
+  {
+    "Fecha": "8/2/2022",
+    "Cliente": "Marianela Montalvo",
+    "Numero Cuenta": "496825",
+    "Tipo": "Ahorros",
+    "Saldo Inicial": 540.00,
+    "Estado": true,
+    "Movimiento": -540.00,
+    "Saldo Disponible": 0.00
+  },
+  {
+    "Fecha": "10/2/2022",
+    "Cliente": "Marianela Montalvo",
+    "Numero Cuenta": "225487",
+    "Tipo": "Corriente",
+    "Saldo Inicial": 100.00,
+    "Estado": true,
+    "Movimiento": 600.00,
+    "Saldo Disponible": 700.00
+  }
+]
+```
+
+La respuesta es una lista plana con una fila por movimiento, ordenada por fecha, con los mismos campos y nombres
+del ejemplo del enunciado. Cada fila trae la cuenta del movimiento, su saldo inicial y el saldo disponible que dejó
+el movimiento, así que una misma respuesta contiene las cuentas del cliente con sus saldos y el detalle de sus
+movimientos. El nombre del cliente sale de la copia local de `account-service`, sin llamar a `customer-service`.
 
 ### Errores
 
@@ -214,6 +287,42 @@ En Windows: `mvnw.cmd test`.
 - **Editar un movimiento** solo se permite sobre el último de la cuenta: cambiar uno anterior obligaría a
   recalcular todos los saldos posteriores.
 - **Cuentas y movimientos no tienen `DELETE`:** el enunciado pide CRUD para Cliente y CRU para Cuenta y Movimiento.
+
+## Rendimiento, escalabilidad y resiliencia
+
+Qué contempla la solución y qué haría falta para llevarla a producción.
+
+### Escalabilidad
+
+- Los servicios no guardan estado entre peticiones: se pueden levantar varias instancias de cada uno detrás de un
+  balanceador.
+- Cada servicio tiene su propia base de datos, así que se escala y se despliega por separado.
+- El topic `customer-events` tiene 3 particiones y `account-service` consume en un grupo (`account-service`): hasta
+  3 instancias se reparten los eventos sin perder el orden por cliente, porque la clave `customerId` manda todos
+  los eventos de un cliente a la misma partición.
+- **Para producción:** Kafka y Postgres corren con un solo nodo. Haría falta un clúster de Kafka con factor de
+  replicación 3 y Postgres con réplicas de lectura (el reporte podría leer de una réplica).
+
+### Rendimiento
+
+- El saldo disponible se guarda en la cuenta: registrar un movimiento actualiza una fila en lugar de sumar todo el
+  historial.
+- El reporte se arma con la copia local del cliente, sin llamadas HTTP a `customer-service`.
+- **Para producción:** paginación en los listados `GET` (hoy devuelven todos los registros) e índices en
+  `account_transaction (account_id, transaction_date)` y `account (customer_id)` para que el reporte no se degrade
+  cuando crezca el volumen de movimientos.
+
+### Resiliencia
+
+- Los servicios no se llaman entre sí: si `account-service` cae, `customer-service` sigue funcionando. Kafka
+  conserva los eventos y, al volver, `account-service` los procesa desde donde se quedó.
+- El productor usa `acks=all` e idempotencia: un reintento no duplica el evento en el topic.
+- El consumidor es idempotente: procesar un evento dos veces deja la copia del cliente igual.
+- El bloqueo optimista de la cuenta evita que dos movimientos simultáneos dejen un saldo incorrecto.
+- En Docker Compose, los servicios esperan a que Postgres y Kafka pasen su *healthcheck* antes de arrancar.
+- **Para producción:** *transactional outbox* para no perder eventos si Kafka falla (ver
+  [Decisiones de diseño](#decisiones-de-diseño)), un *dead letter topic* para los eventos que fallan
+  repetidamente, y *health checks* de los servicios para que un orquestador (por ejemplo, Kubernetes) los reinicie.
 
 ## Estructura
 
